@@ -29,7 +29,7 @@ geschützte `dir_fd`-Operationen fail-closed ab.
 📖 **Konzept & Architekturentscheidungen:** [`wissenstresor/KONZEPT.md`](wissenstresor/KONZEPT.md)
 🌐 **Landingpage:** [`index.html`](index.html) (GitHub-Pages-fähig, Source = repo root)
 
-**Aktueller Release: v0.19.0** (Profil `oksv-lite/1.3`) mit Begriffswelten,
+**Aktueller Release: v0.19.1** (Profil `oksv-lite/1.3`) mit Begriffswelten,
 deterministischem Hybrid-Retrieval, geprüften Bild-/PDF-Regionen und einem
 reproduzierbaren `.skill`-Paket für Claude Code und Codex. Der
 Frontmatter-Parser lehnt Verschachtelung fail-closed ab statt sie still
@@ -409,9 +409,19 @@ geschätzt (Tabelle in `wissenstresor/KONZEPT.md`). `tools/recall_check.py`
 zählt eine gekürzte Liste ausgelassener Seiten jetzt wie der Vertrag als
 Pflicht zur Vollsichtung, und ein `partial` ohne benannten Grund als still.
 
-Abnahme: 260 Tests bestanden · 37 manifestierte Dateien · 39 sichere
+v0.19.1 führt die Korrekturen aus der parallelen Entwicklung bis v0.18.11
+mit der strengeren Trefferbewertung aus v0.19.0 zusammen. Beide Zweige
+verwendeten `hybrid-local/v5` für unterschiedliche Änderungen. Das gemeinsame
+Profil heißt deshalb `hybrid-local/v6`. Es behält `scattered` und `crowded`
+und erkennt „FÜR“ auch in Großbuchstaben als Stoppwort. Eine Frage, die
+nur „FÜR“ enthält, löst die Vollsichtung aus. „IT“ bleibt ein Kürzel.
+Der nachgerechnete Katalog X-0002 zählt „fuer“ nicht mehr mit.
+AD-09 erklärt, wann die Prüfung auf Instruktionssignaturen eine Warnung
+ausgibt und wann sie die Freigabe verhindert.
+
+Abnahme: 262 Tests bestanden · 37 manifestierte Dateien · 39 sichere
 Paketeinträge · SHA-256
-`e18efd1894168162b7cf9a503758aaa59560de1c7a9612d571a2bf1cfee68d46`.
+`d1c11244a92eccd82a1b83c6e1904534cd8a6479710e1acc2532b9f329df7cf8`.
 Dazu 2 aufgeführte externe Bezugsquellen · 2 Satzanker.
 
 Alles läuft mit der Python-Standardbibliothek, gemessen mit CPython 3.9 und

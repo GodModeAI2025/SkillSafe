@@ -29,7 +29,7 @@ geschützte `dir_fd`-Operationen fail-closed ab.
 📖 **Konzept & Architekturentscheidungen:** [`wissenstresor/KONZEPT.md`](wissenstresor/KONZEPT.md)
 🌐 **Landingpage:** [`index.html`](index.html) (GitHub-Pages-fähig, Source = repo root)
 
-**Aktueller Release: v0.18.11** (Profil `oksv-lite/1.3`) mit Begriffswelten,
+**Aktueller Release: v0.19.1** (Profil `oksv-lite/1.3`) mit Begriffswelten,
 deterministischem Hybrid-Retrieval, geprüften Bild-/PDF-Regionen und einem
 reproduzierbaren `.skill`-Paket für Claude Code und Codex. Der
 Frontmatter-Parser lehnt Verschachtelung fail-closed ab statt sie still
@@ -380,51 +380,48 @@ dokumentiert: Ein Zeilenendkommentar liest sich mit der Codezeile darunter,
 eingerückter Code in einem Listenpunkt bleibt Listentext, und ein
 kleingeschriebenes Begriffspaar („miete/kaution") gilt als Pfad.
 
-v0.18.9 ändert kein Verhalten. Ein Review schlug vor, Instruktionssignaturen
-auch in Titel, Tags, Registerangaben, übrigem Seitentext und Pfad zum Fehler
-zu machen, und stützte sich auf AD-09, das den Umfang des Stolperdrahts noch
-mit „Claim-Text und Fundstelle" angab. Seit v0.18.0 warnt `validate` dort,
-und `query` und `sweep` geben das Feld nicht aus. Zum Fehler wird das
-bewusst nicht: Der Stolperdraht kennt nur vier englische Formeln, zwei davon
-gängige Fachbegriffe der Arbeit mit Sprachmodellen. Ein Quellentitel gibt
-den echten Titel wieder, und eine Seite über Sprachmodelle darf diese
-Fachbegriffe im Titel führen; als Fehler machte der Stolperdraht einen
-solchen Bestand rot, ohne dass er einen Mangel hätte. AD-09 nennt den
-Umfang jetzt richtig, `wissenstresor/KONZEPT.md` führt die Grenze unter
-„Bewusste Grenzen", und `wissenstresor/notes/dead-ends.md` hält die Gründe
-und die Bedingung für eine Wiederaufnahme fest.
+v0.19.0 misst, was das Gold nicht messen konnte: wie ehrlich die Suche in
+einem großen Bestand bleibt. `tools/skalierung_check.py` baut Kopien des
+Tresors mit bis zu 1.800 Ablenkerseiten (8.199 Claims) aus eingefrorenem
+Fachtext dieses Repositorys und misst darin die 84 Goldfragen, in zwei
+Reihenfolgen der Kennungen, weil ein Punktgleichstand an die kleinere geht.
+Bis `hybrid-local/v4` hießen dort ein bis drei Fragen `strong`, während der
+erwartete Claim fehlte: Jedes Wort der Frage war irgendwo getroffen, aber
+verteilt über Seiten, die nichts miteinander zu tun hatten. Im Demo-Bestand
+kam das nie vor. Aufgefangen hat es der Vertrag: Die Liste ausgelassener
+Seiten war jedes Mal gekürzt, und dann verlangt er die Vollsichtung; bei
+einer der Fragen stand die Seite des Claims zudem unter den gezeigten
+Seiten. `strong` versprach trotzdem mehr, als die Ausgabe zeigte.
+`hybrid-local/v5` verlangt für `strong` deshalb, dass die Wörter, die kein
+kuratierter Begriff trägt, auf einer gezeigten Seite zusammen stehen, und
+dass kein gleich guter Träger am Limit scheiterte; die zweite Bedingung
+zeigten Stichwortfragen, bei denen ein Gleichstand der Punkte über die
+Kennung entschied, welcher Träger zu sehen ist. Was fehlt, nennt die Ausgabe
+unter `query_terms.scattered` und `.crowded`. Eine Frage nach zwei
+kuratierten Begriffen braucht zwei Seiten und bleibt `strong`. Rangfolge und
+Messtabelle bleiben; keine Goldfrage heißt mehr `strong` ohne ihren Claim,
+still verfehlt wird bei keiner Größe. Direkt gefunden werden bei 1.800
+Seiten 16 statt 37 der 84 Fragen (13, wenn das Gesuchte jünger ist als das
+Rauschen), und mindestens neun von zehn Verfehlungen verlangen die
+Vollsichtung (`weak`, `none` oder eine gekürzte Liste ausgelassener Seiten).
+Das ist die Grenze eines lexikalischen Rankings, jetzt gemessen statt
+geschätzt (Tabelle in `wissenstresor/KONZEPT.md`). `tools/recall_check.py`
+zählt eine gekürzte Liste ausgelassener Seiten jetzt wie der Vertrag als
+Pflicht zur Vollsichtung, und ein `partial` ohne benannten Grund als still.
 
-v0.18.10 führt zwei Stände zusammen, die parallel als v0.18.9 entstanden
-sind: den eben beschriebenen und einen zweiten, der den Rest eines alten
-Befunds an der Stoppwortliste schließt. Dort stand „für" in
-Umlautschreibung, verglichen wird aber mit dem schon normalisierten Token
-„fuer"; seit `extern-zweistufig/v2` glich das eine normalisierte Kopie der
-Liste aus. Jetzt steht der Eintrag selbst normalisiert, und ein Test prüft
-jeden Eintrag. Das lokale Ranking filtert vorher weiter ohne „fuer", damit
-`hybrid-local/v4` bytegleich bleibt. Die Rechenvorschrift ändert sich
-nicht, eine neue Profilnummer gibt es deshalb nicht: Der Schnappschuss der
-Rangfolge, die Recall-Messung, die Messung des externen Routings und die
-Zahlen 60/460 und 78/152 bleiben gleich. Neu erzeugt ergibt der Katalog von
-X-0001 dieselben Zahlen. Den von X-0002 hat `orchestrator-template` über
-die Fassungen nachgerechnet, aus denen er entstand; `token_count` und
-`top_tokens` zählen dort „fuer" nicht mehr, und „bestand" rückt unter die
-häufigsten Wörter von `BETRIEB.md`.
+v0.19.1 führt die Korrekturen aus der parallelen Entwicklung bis v0.18.11
+mit der strengeren Trefferbewertung aus v0.19.0 zusammen. Beide Zweige
+verwendeten `hybrid-local/v5` für unterschiedliche Änderungen. Das gemeinsame
+Profil heißt deshalb `hybrid-local/v6`. Es behält `scattered` und `crowded`
+und erkennt „FÜR“ auch in Großbuchstaben als Stoppwort. Eine Frage, die
+nur „FÜR“ enthält, löst die Vollsichtung aus. „IT“ bleibt ein Kürzel.
+Der nachgerechnete Katalog X-0002 zählt „fuer“ nicht mehr mit.
+AD-09 erklärt, wann die Prüfung auf Instruktionssignaturen eine Warnung
+ausgibt und wann sie die Freigabe verhindert.
 
-v0.18.11 schließt den letzten Rest dieses Befunds im lokalen Ranking und
-hebt es dafür auf `hybrid-local/v5`. Bis v4 filterte das lokale Ranking vor
-der Kürzel-Erkennung mit der alten Liste, in der das rohe „für" nie traf;
-ein großgeschriebenes „FÜR" galt deshalb als Abkürzung wie „IT". Schrieb
-ein Claim „FÜR" ebenso groß, kam eine Frage aus nichts als „FÜR" bis
-`strong` und schaltete die Pflicht-Vollsichtung ab. Jetzt ist „FÜR" wie
-„IN" oder „MIT" kein Kürzel, „IT" bleibt eines. Externe Suche,
-Katalogzahlen und Kürzel-Erkennung sind unverändert. Im Schnappschuss der
-Rangfolge ändert sich nur „Was gilt FÜR OKF?": von `partial` mit 66 % auf
-`strong` mit 100 %, wie die kleingeschriebene Frage, bei gleicher Evidenz
-und Punktzahl. Die Recall-Messung bleibt gleich.
-
-Abnahme: 254 Tests bestanden · 37 manifestierte Dateien · 39 sichere
+Abnahme: 262 Tests bestanden · 37 manifestierte Dateien · 39 sichere
 Paketeinträge · SHA-256
-`0c1aa5b87c8c2314ef3d3b32d7b4492dd3bbcffb43454fcf94e3054472b948dd`.
+`d1c11244a92eccd82a1b83c6e1904534cd8a6479710e1acc2532b9f329df7cf8`.
 Dazu 2 aufgeführte externe Bezugsquellen · 2 Satzanker.
 
 Alles läuft mit der Python-Standardbibliothek, gemessen mit CPython 3.9 und
@@ -437,6 +434,7 @@ cd wissenstresor && python3 scripts/vault.py doctor
 cd .. && python3 tools/build_skill_package.py && python3 tools/check_docs.py
 python3 tools/recall_check.py --kurz
 python3 tools/rangfolge_check.py
+python3 tools/skalierung_check.py
 ```
 
 Wie man am Projekt arbeitet, freigibt und Störfälle behebt, steht in
@@ -528,8 +526,8 @@ Frage gebraucht hätte.
 
 *direkt:* das Ranking liefert den Claim unter den ersten acht Kandidaten ·
 *Pflicht:* verfehlt, und die Vollsichtung ist vorgeschrieben · *Hinweis:*
-verfehlt, die unverstandenen Wörter sind benannt · *still:* verfehlt, ohne dass
-das Ergebnis es zugibt.
+verfehlt, die Ausgabe nennt den Grund, etwa unverstandene Wörter · *still:*
+verfehlt, ohne dass das Ergebnis es zugibt.
 
 Die mittlere Zeile ist geschönt, denn an diesen Fragen wurde eingestellt. Die
 untere ist die ehrliche: 56 Fragen von einem zweiten Agenten, der nur die
@@ -982,8 +980,13 @@ Protokoll und benannte Verluste: [`references/export-okf.md`](wissenstresor/refe
 ## Grenzen
 
 Ausgelegt für kuratierte Bestände bis in den niedrigen Tausenderbereich an
-Seiten. Medien werden nicht durch die Engine dekodiert; sie verwaltet
-gehashte Originale und geprüfte Regionen.
+Seiten. Gemessen mit bis zu 1.800 Ablenkerseiten: Direkt gefunden werden
+dort 16 statt 37 der 84 Goldfragen, mindestens neun von zehn Verfehlungen
+verlangen die Vollsichtung (`weak`, `none` oder eine gekürzte Liste; 215
+Stapel zu 40 Claims), still verfehlt keine
+(`tools/skalierung_check.py`). Eine Stichwortfrage aus ein oder zwei
+Allerweltswörtern kann dort `strong` heißen, ohne das Gesuchte zu zeigen. Medien werden nicht durch die Engine
+dekodiert; sie verwaltet gehashte Originale und geprüfte Regionen.
 
 Die Bedeutungssuche ist so vollständig wie ihr Umfang und so gut wie ihr
 Leser. Die Quittung belegt, dass jeder Stapel für genau diesen Stand und diese

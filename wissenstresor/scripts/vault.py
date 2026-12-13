@@ -168,11 +168,11 @@ QUERY_SCHEMA = "skillsafe.query/v1"
 ANCHORS_SCHEMA = "skillsafe.anchors/v1"
 ORCHESTRATOR_SCHEMA = "skillsafe.orchestrator/v1"
 BINDING_SCHEMA = "skillsafe.bindung/v1"
-# Lokal gilt hybrid-local/v5 (Wortform, Funktionswörter, Trefferstärke; siehe
-# schema/profil.md). v5 filtert lokal mit derselben Stoppwortliste wie die
-# externe Suche: Ein großgeschriebenes „FÜR" ist wie „IN" ein Stoppwort und
-# kein Kürzel. In v4 traf das rohe „für" der Liste nie, und eine Frage aus
-# nichts als „FÜR" kam bis 'strong', wenn ein Claim „FÜR" ebenso groß schrieb.
+# Lokal gilt hybrid-local/v6 (Wortform, Funktionswörter, Trefferstärke; siehe
+# schema/profil.md). v6 behält die strengere Bewertung aus v0.19.0
+# (scattered und crowded) und nutzt vor der Kürzel-Erkennung dieselbe
+# Stoppwortliste wie die externe Suche. So kann „FÜR“ allein keinen
+# starken Treffer auslösen. „IT“ bleibt als Kürzel erhalten.
 # extern-zweistufig/v2: Stoppwörter werden wie die Anfrage
 # normalisiert — in v1 wirkte „für" nie als Stoppwort, weil das rohe Wort mit
 # dem Token „fuer" verglichen wurde. Dazu liest v2 lokale Quellen vollständig,
@@ -181,7 +181,7 @@ BINDING_SCHEMA = "skillsafe.bindung/v1"
 # lokal; ein Kürzel in Großbuchstaben bleibt) sind kein Anfragebegriff mehr.
 # In v2 trafen „sie", „nur" oder „ohne" beliebige Sätze, und jeder Treffer
 # verlangt in der Antwort eine eigene Zeile.
-RETRIEVAL_PROFILE = "hybrid-local/v5"
+RETRIEVAL_PROFILE = "hybrid-local/v6"
 EXTERN_RETRIEVAL_PROFILE = "extern-zweistufig/v3"
 SEGMENTATION_PROFILE = "satzsegmentierung/v1"
 # Wortform ist kein Bedeutungsmodell: nur Flexion, Umlaut-Plural, -ung und
@@ -723,13 +723,13 @@ def _secret_platzhalter(fund):
 
 
 # Stoppwörter der Tokenisierung (_retrieval_tokens): externe Suche,
-# Katalogzahlen, Satzbestand und seit hybrid-local/v5 auch das lokale Ranking,
+# Katalogzahlen, Satzbestand und seit hybrid-local/v6 auch das lokale Ranking,
 # dort vor der Kürzel-Erkennung (_inhaltstokens). Verglichen wird mit dem
 # schon normalisierten Token, deshalb steht jeder Eintrag in der Schreibung
 # von _retrieval_norm (ae/oe/ue/ss); ein Test hält das fest. Bis v0.18.9
 # stand hier „für". Als Eintrag traf das nie; extern wirkte es seit
 # extern-zweistufig/v2 über eine normalisierte Kopie der Liste, lokal erst
-# seit hybrid-local/v5.
+# seit hybrid-local/v6.
 RETRIEVAL_STOPWORDS = frozenset({
     "aber", "als", "auch", "auf", "aus", "bei", "das", "dem", "den", "der",
     "des", "die", "ein", "eine", "einer", "eines", "fuer", "hat", "ich", "im",
@@ -1720,7 +1720,7 @@ def _inhaltstokens(value):
     """Inhaltstragende Tokens des lokalen Rankings: ohne Funktionswörter.
 
     Die Stoppwortliste greift vor der Kürzel-Erkennung: „IN", „MIT" und seit
-    hybrid-local/v5 auch „FÜR" sind in Großbuchstaben kein Kürzel, „IT" bleibt
+    hybrid-local/v6 auch „FÜR" sind in Großbuchstaben kein Kürzel, „IT" bleibt
     eines (siehe _kuerzel_tokens).
     """
     text = str(value)
@@ -3668,6 +3668,7 @@ def _query_base(query, state, *, manifest_digest=None, version=None,
             "term_coverage_percent": 0,
             "query_terms": {
                 "content": [], "matched": [], "partial": [], "unmatched": [],
+                "scattered": [], "crowded": [],
             },
             "candidates": {
                 "total": 0, "returned": 0,
@@ -4775,13 +4776,81 @@ def build_query_result(snapshot, world=None, limit=8):
     # irgendwo stehen ("S-2026" und ein Datum), verstanden ist sie damit
     # nicht.
     unvertretene = [cid for cid in direct if cid not in vertretene]
+    # Seit hybrid-local/v5 zwei Bedingungen mehr, beide für die Wörter der
+    # Frage, die keine vertretene kuratierte Benennung trägt (lose Wörter).
+    # Erstens stehen sie zusammen auf einer gezeigten Seite, in deren
+    # ausgegebenen Claims, Titel oder Tags; sonst nennt query_terms.scattered,
+    # was den Seiten fehlt, die die meisten von ihnen tragen.
+    # Zweitens hat das Limit keinen gleich gut bewerteten Träger eines losen
+    # Worts auf einer nicht gezeigten Seite abgeschnitten; sonst hat nicht die
+    # Punktzahl entschieden, welcher Träger zu sehen ist, meist die kleinere
+    # Kennung (query_terms.crowded). Trägt kein gezeigter Claim das Wort
+    # selbst, nur Titel oder Tags seiner Seite, zählt jeder abgeschnittene
+    # Träger, auch ein schwächerer: Der Claim, der das Wort enthält, bliebe
+    # sonst ungelesen. Beides wird mit dem Bestand häufiger: Ein
+    # Allerweltswort findet in einem großen Bestand Träger, oft viele, und
+    # die Nachrück-Regel holt einen eigens in die Auswahl. Mit 200 bis 1.800
+    # Ablenkerseiten (tools/skalierung_check.py) hieß das bei einzelnen
+    # Goldfragen 'strong', während der erwartete Claim fehlte; im
+    # Demo-Bestand nie. Ein kuratierter Begriff ist dagegen kein Zufall:
+    # Eine Frage nach zwei Begriffen braucht zwei Seiten und bleibt 'strong'.
+    # Wie die Seitenrechnung, die 2026-11-12 verworfen wurde
+    # (notes/dead-ends.md), können beide Bedingungen die Stärke nur senken.
+    begriffs_terme = set()
+    for cid in vertretene:
+        begriffs_terme |= begriff_terme[cid]
+    lose_terme = [term for term in terms
+                  if term in getroffen and term not in begriffs_terme]
+
+    def traegt_selbst(kandidat, term):
+        return (TERM_RANG.get(kandidat["eigene"].get(term), 0)
+                >= TERM_RANG["stem"])
+
+    def seite_traegt(pfad):
+        getragen_hier = set()
+        for k in gezeigt:
+            if k["path"] != pfad:
+                continue
+            for term, stufe in list(k["eigene"].items()) + list(
+                    seiten_begriffe.get(pfad, {}).items()):
+                if TERM_RANG[stufe] >= TERM_RANG["stem"]:
+                    getragen_hier.add(term)
+        return getragen_hier
+
+    verstreut = []
+    if lose_terme and page_paths:
+        lose = set(lose_terme)
+        getragen_je_seite = {pfad: seite_traegt(pfad) & lose
+                             for pfad in page_paths}
+        meiste = max(len(getragen) for getragen in getragen_je_seite.values())
+        # Verstreut ist, was einer der Seiten fehlt, die die meisten losen
+        # Wörter tragen. So hängt die Liste nicht an der Reihenfolge gleich
+        # starker Seiten: Stehen zwei Wörter je auf ihrer eigenen Seite,
+        # stehen beide darin. Leer ist sie genau dann, wenn eine gezeigte
+        # Seite alle losen Wörter trägt.
+        fehlend = set()
+        for getragen in getragen_je_seite.values():
+            if len(getragen) == meiste:
+                fehlend |= lose - getragen
+        verstreut = [term for term in lose_terme if term in fehlend]
+    gezeigte_pfade = {k["path"] for k in gezeigt}
+    gedraengt = []
+    for term in lose_terme:
+        werte = [k["score"] for k in gezeigt if traegt_selbst(k, term)]
+        grenze = min(werte) if werte else None
+        if any(k["direkt"] and traegt_selbst(k, term)
+               and k["path"] not in gezeigte_pfade
+               and (grenze is None or k["score"] >= grenze)
+               for k in gekuerzt):
+            gedraengt.append(term)
     if terms:
         abdeckung = 100 * len(getroffen) // len(terms)
     else:
         abdeckung = 100 if anker else 0
     if not evidence:
         staerke = "none"
-    elif abdeckung == 100 and not unvertretene and not unbekannte_ids:
+    elif (abdeckung == 100 and not verstreut and not gedraengt
+            and not unvertretene and not unbekannte_ids):
         staerke = "strong"
     elif anker or (len(getroffen) >= 2 and abdeckung >= 60):
         staerke = "partial"
@@ -4910,6 +4979,8 @@ def build_query_result(snapshot, world=None, limit=8):
                 "matched": getroffen,
                 "partial": teilgetroffen,
                 "unmatched": ungetroffen,
+                "scattered": verstreut,
+                "crowded": gedraengt,
             },
             "candidates": {
                 "total": len(kandidaten),

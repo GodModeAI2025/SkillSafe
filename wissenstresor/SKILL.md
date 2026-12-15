@@ -162,7 +162,7 @@ entfernen.
 wissenstresor/
 ├── SKILL.md            Motor: dieser Vertrag
 ├── KONZEPT.md          Architektur- und Entscheidungsdokument
-├── LICENSE             Apache-2.0-Lizenz für eigenständige Weitergabe
+├── LICENSE             MIT-Lizenz für eigenständige Weitergabe
 ├── scripts/vault.py    Motor: deterministische Engine (nur Stdlib)
 ├── schema/             Motor: Profil, Typen und Begriffswelten
 ├── references/         Motor: Workflow-Protokolle (inkl. OKF-Export)

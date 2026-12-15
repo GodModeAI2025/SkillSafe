@@ -27,5 +27,5 @@ Spalten:
 
 | ID | Titel | Art | Ziel | Stand/Version | Bindungsschlüssel | Trust | Rechte |
 |---|---|---|---|---|---|---|---|
-| X-0001 | Beispielhandbuch des Repositoriums (beispiel-extern/) | markdown-tree | - | 2026-08-06 | beispiel-handbuch | T3 | Apache-2.0, Teil dieses Repositoriums |
-| X-0002 | SkillSafe-Repositorium, Rohfassung des Hauptzweigs | markdown-tree | https://raw.githubusercontent.com/GodModeAI2025/SkillSafe/main/ | Hauptzweig, fortlaufend | skillsafe-repo-netz | T3 | Apache-2.0, Volltext erlaubt mit Attribution |
+| X-0001 | Beispielhandbuch des Repositoriums (beispiel-extern/) | markdown-tree | - | 2026-08-06 | beispiel-handbuch | T3 | MIT, Teil dieses Repositoriums |
+| X-0002 | SkillSafe-Repositorium, Rohfassung des Hauptzweigs | markdown-tree | https://raw.githubusercontent.com/GodModeAI2025/SkillSafe/main/ | Hauptzweig, fortlaufend | skillsafe-repo-netz | T3 | MIT, Volltext erlaubt mit Attribution |

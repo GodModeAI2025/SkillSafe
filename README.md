@@ -695,7 +695,7 @@ Vollständiger Vertrag: [`wissenstresor/SKILL.md`](wissenstresor/SKILL.md)
 ```
 SkillSafe/
 ├── README.md              dieses Dokument
-├── LICENSE                Apache License 2.0
+├── LICENSE                MIT-Lizenz
 ├── index.html             Landingpage (GitHub-Pages-fähig, ohne Build-Schritt)
 ├── BETRIEB.md             Betriebs- und Übergabewissen (Release, Störfälle, CI)
 ├── .github/workflows/     CI-Kette: validate, verify, doctor, Tests, Paketbau
@@ -705,7 +705,7 @@ SkillSafe/
 └── wissenstresor/         der Skill selbst — das eigentliche Artefakt
     ├── SKILL.md           Motor: Vertrag für das Modell
     ├── KONZEPT.md          Architektur- und Entscheidungsdokument
-    ├── LICENSE             Apache-2.0-Lizenz im portablen Artefakt
+    ├── LICENSE             MIT-Lizenz im portablen Artefakt
     ├── scripts/vault.py   Motor: deterministische Engine (nur Stdlib)
     ├── schema/            Motor: Profil, Typen und Begriffswelten
     ├── references/        Motor: Workflows für Antworten, Ingest, Medien, Begriffe, externe Quellen, mehrere Tresore, Lint und Export
@@ -1019,4 +1019,4 @@ siehe [`wissenstresor/references/mehrere-tresore.md`](wissenstresor/references/m
 
 ## Lizenz
 
-[Apache License 2.0](LICENSE)
+Privates Forschungs- und Schulungsprojekt. Für den eigenen Skill gilt die [MIT-Lizenz](LICENSE). Für übernommene Quellen, darunter die OKF-Spezifikation, gelten die in [EXTERN.md](wissenstresor/sources/EXTERN.md) dokumentierten Bedingungen.

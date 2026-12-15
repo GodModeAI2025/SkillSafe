@@ -420,8 +420,8 @@ AD-09 erklärt, wann die Prüfung auf Instruktionssignaturen eine Warnung
 ausgibt und wann sie die Freigabe verhindert.
 
 Abnahme: 262 Tests bestanden · 37 manifestierte Dateien · 39 sichere
-Paketeinträge · SHA-256
-`d1c11244a92eccd82a1b83c6e1904534cd8a6479710e1acc2532b9f329df7cf8`.
+Paketeinträge · SHA-256 des aus diesem Stand gebauten MIT-Pakets
+`ecc9d05c792516a844e97d1d6203ee2bb89970e8b1416fce276da612efc846d2`.
 Dazu 2 aufgeführte externe Bezugsquellen · 2 Satzanker.
 
 Alles läuft mit der Python-Standardbibliothek, gemessen mit CPython 3.9 und
